@@ -15,7 +15,6 @@ concurrency:
 
 jobs:
   typecheck:
-    # Fork pull requests stay on GitHub-hosted infrastructure.
     runs-on: runs-on=trackly-fallback/runner=2cpu-linux-x64
     timeout-minutes: 10
     steps:
