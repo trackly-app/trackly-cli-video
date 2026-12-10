@@ -1,43 +1,21 @@
 # trackly-cli-video
 
-Animated product launch videos built as React components, rendered to MP4 via Remotion. No After Effects -- write scenes in TSX, preview with hot-reload, render with Chrome Headless.
+Product videos built as React components and rendered to MP4 with Remotion: write scenes in TSX, preview with hot-reload, render with Chrome Headless.
 
 ## Tech Stack
 
 - **Remotion 4** -- React-based video engine (compositions, spring animations, interpolate)
 - **React 18** -- each scene is a functional component
 - **TypeScript 5**
-- **TailwindCSS 4** -- enabled via `@remotion/tailwind` webpack override in `remotion.config.ts`
-- **Inline styles dominate** -- Tailwind is available but most styling uses `style={}` objects referencing `theme.ts`
+- **TailwindCSS 4** -- enabled via `@remotion/tailwind` webpack override in `remotion.config.ts`, but most styling uses inline `style={}` objects referencing `theme.ts`: match the existing pattern when editing
 
-## Directory Structure
+## Layout
 
-```
-src/
-  index.ts              # registerRoot() entry point
-  Root.tsx              # Composition config: 1090 frames, 30fps, 1080x1080
-  TracklyLaunch.tsx     # Series sequencer -- scenes in <Series.Sequence> with frame durations
-  theme.ts              # Design tokens: colors, fonts, dimensions (single source of truth)
-  components/
-    Terminal.tsx         # TerminalWindow + TypingText + OutputLine (reusable)
-    FadeIn.tsx           # FadeIn (directional) + ScaleIn spring wrappers
-  scenes/
-    Scene1Install.tsx    # npm install + ASCII art           (120 frames / 4.0s)
-    Scene2Login.tsx      # OAuth browser popup               (120 frames / 4.0s)
-    Scene3Jobs.tsx       # Job listings table, row springs   (130 frames / 4.3s)
-    Scene4Ask.tsx        # Natural language AI query          (140 frames / 4.7s)
-    Scene5MCP.tsx        # JSON config + agent badges         (130 frames / 4.3s)
-    Scene6ApiKey.tsx     # API key creation flow              (120 frames / 4.0s)
-    Scene7Pillars.tsx    # Three access methods + SVG icons   (120 frames / 4.0s)
-    Scene8CTA.tsx        # App icon, badges, install cmd      (210 frames / 7.0s)
-public/                  # Static assets (staticFile() references)
-  trackly-appicon.png
-  apple-logo-white.png
-  trackly-app-store.png
-  favicon-512x512.png
-  og-image.png
-remotion.config.ts       # Webpack override enabling Tailwind
-```
+- `src/Root.tsx` registers the compositions (all 30 fps, 1080x1080). The CLI launch video `TracklyLaunch` is 1090 frames; the others (`iOSSwipeTutorial`, `WebSwipeTutorial`, `iOSFeatureUpdate`, `FavoritesPerks`, `StartupExpansion`) have their own scenes in `src/scenes/`.
+- `src/TracklyLaunch.tsx` sequences the launch scenes (`Scene1Install` … `Scene8CTA`) with `<Series.Sequence>` frame durations.
+- `src/theme.ts` holds the design tokens (colors, fonts, dimensions): the single source of truth.
+- `src/components/`: `Terminal.tsx` (TerminalWindow, TypingText, OutputLine) and `FadeIn.tsx` (FadeIn, ScaleIn).
+- `public/`: static assets, referenced with `staticFile()`. `remotion.config.ts`: the webpack override that enables Tailwind.
 
 ## Key Commands
 
@@ -78,7 +56,7 @@ npx remotion render src/index.ts TracklyLaunch out/trackly-launch.mp4
 
 - **30 fps** -- 30 frames = 1 second
 - Total: 1090 frames = 36.3 seconds
-- Scene durations must sum to Root.tsx `durationInFrames` exactly or you get blank frames / cut-off
+- Scene durations in `TracklyLaunch.tsx` must sum to Root.tsx `durationInFrames` exactly, or the video gets blank frames at the end or cut-off scenes
 - `SceneTransition` uses 8 frames for fade-in and 8 frames for fade-out within each scene's budget
 - `TypingText` speed is chars-per-N-frames (speed=2 means 1 char every 2 frames). Plan typing duration: `text.length * speed` frames
 
@@ -94,7 +72,5 @@ npx remotion render src/index.ts TracklyLaunch out/trackly-launch.mp4
 
 - **Chrome Headless Shell download**: First `npm run build` downloads Chrome Headless (~200MB). Runs automatically but takes time on first render.
 - **Emojis render as black glyphs** on dark backgrounds and become invisible. Use inline SVGs with explicit `fill` colors from theme instead.
-- **Frame sum mismatch**: If scene durations in `TracklyLaunch.tsx` don't match `durationInFrames` in `Root.tsx`, video will have blank frames at the end or scenes get cut off.
 - **Static assets**: Use `staticFile("filename.png")` to reference files in `public/`. Direct imports do not work.
-- **Tailwind available but rarely used**: Most components use inline `style={}` objects. Both approaches work, but match the existing pattern when editing.
 - **No CSS keyframes**: All animation goes through Remotion's `spring()` and `interpolate()`. CSS animations will not sync with Remotion's frame-by-frame rendering.
