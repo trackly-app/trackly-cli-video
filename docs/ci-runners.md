@@ -1,11 +1,14 @@
 # Linux CI runners
 
-Same-repository pull requests and non-PR events use the reviewed ephemeral
-RunsOn pool: runs-on=trackly-fallback/runner=2cpu-linux-x64.
-Fork pull requests retain their original GitHub-hosted Ubuntu runner.
+Linux CI uses the reviewed per-job RunsOn label
+`runs-on=trackly-fallback/runner=2cpu-linux-x64`. Repository branches and main
+pushes run typechecking and the dependency audit. A fork pull request fails
+before checkout with instructions to ask a maintainer to review the patch and
+open a pull request from a branch in this repository.
 
-Routing is literal: repository variables cannot select persistent runners or
-production infrastructure. Returning to GitHub-hosted CI requires a reviewed
-workflow change. There is no new token, variable, or cloud permission to install.
-The RunsOn GitHub App must have access to this repository; a queued label alone
-is not proof that a worker launched. Verify job logs and completion after merging.
+Runner selection is a literal in the workflow. At the start of each month,
+verify the repository's `CI_RUNNER_LINUX` setting points to RunsOn. If GitHub
+reports a payments or spending-limit refusal, find and fix the hosted route.
+
+The RunsOn GitHub App needs access to this repository. After merging a routing
+change, check the completed job and its assigned runner.
