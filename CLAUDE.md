@@ -7,7 +7,7 @@ Product videos built as React components and rendered to MP4 with Remotion: writ
 - **Remotion 4** -- React-based video engine (compositions, spring animations, interpolate)
 - **React 18** -- each scene is a functional component
 - **TypeScript 5**
-- **TailwindCSS 4** -- enabled via `@remotion/tailwind` webpack override in `remotion.config.ts`, but most styling uses inline `style={}` objects referencing `theme.ts`: match the existing pattern when editing
+- **Inline styles** -- components use `style={}` objects referencing `theme.ts`: match the existing pattern when editing
 
 ## Layout
 
@@ -15,7 +15,7 @@ Product videos built as React components and rendered to MP4 with Remotion: writ
 - `src/TracklyLaunch.tsx` sequences the launch scenes (`Scene1Install` … `Scene8CTA`) with `<Series.Sequence>` frame durations.
 - `src/theme.ts` holds the design tokens (colors, fonts, dimensions): the single source of truth.
 - `src/components/`: `Terminal.tsx` (TerminalWindow, TypingText, OutputLine) and `FadeIn.tsx` (FadeIn, ScaleIn).
-- `public/`: static assets, referenced with `staticFile()`. `remotion.config.ts`: the webpack override that enables Tailwind.
+- `public/`: static assets, referenced with `staticFile()`. `remotion.config.ts`: default Remotion bundler (no styling override).
 
 ## Key Commands
 
